@@ -998,7 +998,7 @@ function cl.clGetDeviceIDs(platform, deviceType, count, devices, countPtr)
 	end
 
 	-- should I only return success when querying cpus?
-	--if bit.band(deviceType, bit.bor(ffi.C.CL_DEVICE_TYPE_CPU, ffi.C.CL_DEVICE_TYPE_DEFAULT)) ~= 0 then
+	--if deviceType & (ffi.C.CL_DEVICE_TYPE_CPU | ffi.C.CL_DEVICE_TYPE_DEFAULT) ~= 0 then
 	-- or just always?
 	if true then
 		if countPtr ~= nil then
@@ -1282,14 +1282,14 @@ function cl.clCreateBuffer(ctx, flags, size, hostPtr, errcodeRet)
 		return returnError(err)
 	end
 
-	if bit.band(flags, bit.bnot(bit.bor(
-		ffi.C.CL_MEM_READ_WRITE,
-		ffi.C.CL_MEM_WRITE_ONLY,
-		ffi.C.CL_MEM_READ_ONLY,
-		ffi.C.CL_MEM_USE_HOST_PTR,
-		ffi.C.CL_MEM_ALLOC_HOST_PTR,
+	if flags & ~(
+		ffi.C.CL_MEM_READ_WRITE |
+		ffi.C.CL_MEM_WRITE_ONLY |
+		ffi.C.CL_MEM_READ_ONLY |
+		ffi.C.CL_MEM_USE_HOST_PTR |
+		ffi.C.CL_MEM_ALLOC_HOST_PTR |
 		ffi.C.CL_MEM_COPY_HOST_PTR
-	))) ~= 0 then
+	) ~= 0 then
 		return returnError(ffi.C.CL_INVALID_VALUE)
 	end
 
@@ -1299,7 +1299,7 @@ function cl.clCreateBuffer(ctx, flags, size, hostPtr, errcodeRet)
 		return returnError(ffi.C.CL_INVALID_BUFFER_SIZE)
 	end
 
-	local reqHost = bit.band(flags, bit.bor(ffi.C.CL_MEM_USE_HOST_PTR, ffi.C.CL_MEM_COPY_HOST_PTR)) ~= 0
+	local reqHost = flags & (ffi.C.CL_MEM_USE_HOST_PTR | ffi.C.CL_MEM_COPY_HOST_PTR) ~= 0
 	if (reqHost and hostPtr == nil)
 	or (not reqHost and hostPtr ~= nil)
 	then
